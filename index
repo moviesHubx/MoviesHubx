@@ -1,16 +1,531 @@
-## Hi there 👋
+`movieshubx.html`
+```html
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoviesHubx - Share & Discover Movies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset & base */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #0b0c10;
+      color: #e1e1e1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      border-radius: 8px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 20px rgba(255 255 255 / 0.15);
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    button:focus {
+      outline: 2px solid #45a29e;
+      outline-offset: 2px;
+    }
+    /* Scrollbar for carousel */
+    ::-webkit-scrollbar {
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1f2833;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #45a29e;
+      border-radius: 4px;
+    }
 
-<!--
-**moviesHubx/MoviesHubx** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+    /* Header & Nav */
+    header {
+      background: #1f2833;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #45a29e;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+    nav ul li a {
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+      color: #c5c6c7;
+      transition: color 0.3s ease, background-color 0.3s ease;
+    }
+    nav ul li a:hover,
+    nav ul li a.active {
+      color: #0b0c10;
+      background-color: #45a29e;
+      box-shadow: 0 0 8px #45a29e;
+    }
 
-Here are some ideas to get you started:
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto 4rem;
+      padding: 0 1rem;
+      flex-grow: 1;
+    }
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+    /* Search Bar */
+    .search-bar {
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .search-bar input[type="text"] {
+      flex-grow: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 30px 0 0 30px;
+      border: none;
+      font-size: 1rem;
+      background: #1f2833;
+      color: #c5c6c7;
+      box-shadow: inset 0 0 8px rgba(69,162,158,0.5);
+      transition: box-shadow 0.3s ease;
+    }
+    .search-bar input[type="text"]::placeholder {
+      color: #6c757d;
+    }
+    .search-bar input[type="text"]:focus {
+      outline: none;
+      box-shadow: inset 0 0 12px #45a29e;
+      color: #e1e1e1;
+    }
+    .search-bar button {
+      background-color: #45a29e;
+      color: #0b0c10;
+      padding: 0 1.5rem;
+      border-radius: 0 30px 30px 0;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 0 8px #45a29e;
+      transition: background-color 0.3s ease;
+    }
+    .search-bar button:hover {
+      background-color: #66c7bb;
+      box-shadow: 0 0 12px #66c7bb;
+    }
+
+    /* Carousel */
+    .carousel {
+      position: relative;
+      overflow-x: auto;
+      display: flex;
+      gap: 1rem;
+      scroll-behavior: smooth;
+      padding-bottom: 1rem;
+      margin-bottom: 3rem;
+    }
+    .carousel::-webkit-scrollbar {
+      height: 10px;
+    }
+    .carousel::-webkit-scrollbar-thumb {
+      background: #45a29e;
+      border-radius: 5px;
+    }
+    .carousel-item {
+      min-width: 180px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(69,162,158,0.3);
+      cursor: pointer;
+      background: #1f2833;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .carousel-item:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px #45a29e;
+      z-index: 10;
+    }
+    .carousel-item img {
+      border-radius: 10px 10px 0 0;
+      height: 270px;
+      object-fit: cover;
+    }
+    .carousel-item .title {
+      padding: 0.5rem 1rem 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #c5c6c7;
+      text-align: center;
+      flex-grow: 1;
+    }
+
+    /* Banners */
+    .banners {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .banner {
+      flex: 1 1 300px;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(69,162,158,0.4);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      background: #1f2833;
+    }
+    .banner:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px #45a29e;
+      z-index: 5;
+    }
+    .banner img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      filter: brightness(0.7);
+      transition: filter 0.3s ease;
+    }
+    .banner:hover img {
+      filter: brightness(1);
+    }
+    .banner-text {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      color: #45a29e;
+      font-weight: 700;
+      font-size: 1.3rem;
+      text-shadow: 0 0 8px #0b0c10;
+      user-select: none;
+    }
+
+    /* Section Titles */
+    h2.section-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #45a29e;
+      margin-bottom: 1rem;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* Categories Grid */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .category-card {
+      background: #1f2833;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(69,162,158,0.3);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+      user-select: none;
+    }
+    .category-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #45a29e;
+      z-index: 10;
+    }
+    .category-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+    }
+    .category-card h3 {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #c5c6c7;
+      text-align: center;
+    }
+
+    /* Movie Grid inside category */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+      margin-bottom: 3rem;
+    }
+    .movie-card {
+      background: #1f2833;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(69,162,158,0.3);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+    .movie-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #45a29e;
+      z-index: 10;
+    }
+    .movie-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 12px 12px 0 0;
+    }
+    .movie-card .movie-title {
+      padding: 0.5rem 1rem 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #c5c6c7;
+      text-align: center;
+    }
+
+    /* Movie Detail Page */
+    #movie-detail {
+      max-width: 900px;
+      margin: 2rem auto 4rem;
+      background: #1f2833;
+      border-radius: 12px;
+      box-shadow: 0 0 30px rgba(69,162,158,0.5);
+      padding: 2rem;
+      display: none;
+      user-select: none;
+    }
+    #movie-detail.active {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      color: #c5c6c7;
+    }
+    #movie-detail img {
+      flex: 1 1 300px;
+      border-radius: 12px;
+      height: auto;
+      max-height: 450px;
+      object-fit: cover;
+      box-shadow: 0 0 20px #45a29e;
+    }
+    #movie-info {
+      flex: 2 1 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #movie-info h2 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #45a29e;
+      margin-bottom: 1rem;
+    }
+    #movie-info p.description {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      color: #d1d1d1;
+    }
+    #movie-info .details {
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      color: #a0a0a0;
+    }
+    #movie-info .details span {
+      display: inline-block;
+      margin-right: 1.5rem;
+      font-weight: 600;
+    }
+    #movie-info .links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    #movie-info .links a {
+      background-color: #45a29e;
+      color: #0b0c10;
+      padding: 0.75rem 1.5rem;
+      border-radius: 30px;
+      font-weight: 700;
+      box-shadow: 0 0 10px #45a29e;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+    #movie-info .links a:hover {
+      background-color: #66c7bb;
+      box-shadow: 0 0 15px #66c7bb;
+    }
+    #movie-info .back-btn {
+      margin-top: 2rem;
+      align-self: flex-start;
+      background-color: transparent;
+      color: #45a29e;
+      border: 2px solid #45a29e;
+      padding: 0.5rem 1.5rem;
+      border-radius: 30px;
+      font-weight: 700;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      user-select: none;
+    }
+    #movie-info .back-btn:hover {
+      background-color: #45a29e;
+      color: #0b0c10;
+    }
+
+    /* Footer */
+    footer {
+      background: #1f2833;
+      padding: 2rem 1rem;
+      text-align: center;
+      color: #6c757d;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    footer .social-links {
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+    footer .social-links a {
+      color: #45a29e;
+      font-size: 1.3rem;
+      transition: color 0.3s ease;
+    }
+    footer .social-links a:hover {
+      color: #66c7bb;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .carousel-item img {
+        height: 200px;
+      }
+      .banner img {
+        height: 140px;
+      }
+      #movie-detail.active {
+        flex-direction: column;
+        align-items: center;
+      }
+      #movie-detail img {
+        max-height: 350px;
+      }
+      #movie-info {
+        flex: unset;
+        width: 100%;
+      }
+      nav ul {
+        gap: 1rem;
+      }
+      .search-bar {
+        flex-direction: column;
+      }
+      .search-bar input[type="text"],
+      .search-bar button {
+        border-radius: 30px;
+        width: 100%;
+      }
+      .search-bar button {
+        margin-top: 0.5rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" aria-label="MoviesHubx Logo">MoviesHubx</div>
+    <nav aria-label="Primary Navigation">
+      <ul>
+        <li><a href="#" class="nav-link active" data-section="home" tabindex="0">Home</a></li>
+        <li><a href="#" class="nav-link" data-section="categories" tabindex="0">Categories</a></li>
+        <li><a href="#" class="nav-link" data-section="contact" tabindex="0">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container" id="main-content" tabindex="-1">
+    <!-- Home Section -->
+    <section id="home" class="section" aria-label="Homepage">
+      <form class="search-bar" role="search" aria-label="Search movies">
+        <input type="text" id="search-input" placeholder="Search movies..." aria-label="Search movies" />
+        <button type="submit" aria-label="Search">Search</button>
+      </form>
+
+      <h2 class="section-title" id="featured-title">Featured Movies</h2>
+      <div class="carousel" id="featured-carousel" aria-label="Featured movies carousel" tabindex="0">
+        <!-- JS inserts featured movie cards here -->
+      </div>
+
+      <h2 class="section-title" id="trending-title">Trending Movies</h2>
+      <div class="carousel" id="trending-carousel" aria-label="Trending movies carousel" tabindex="0">
+        <!-- JS inserts trending movie cards here -->
+      </div>
+
+      <h2 class="section-title" id="latest-title">Latest Releases</h2>
+      <div class="banners" id="latest-banners" aria-label="Latest release banners">
+        <!-- JS inserts banners here -->
+      </div>
+
+      <h2 class="section-title" id="recently-added-title">Recently Added</h2>
+      <div class="movie-grid" id="recently-added-grid" aria-label="Recently added movies grid">
+        <!-- JS inserts recently added movies here -->
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="section" aria-label="Movie Categories" hidden>
+      <h2 class="section-title">Categories</h2>
+      <div class="categories-grid" id="categories-grid" aria-live="polite" aria-relevant="additions removals">
+        <!-- JS inserts category cards here -->
+      </div>
+      <div id="category-movies-container" hidden>
+        <h3 class="section-title" id="category-movies-title"></h3>
+        <div class="movie-grid" id="category-movies-grid" aria-live="polite" aria-relevant="additions removals">
+          <!-- JS inserts movies of selected category here -->
+        </div>
+        <button class="back-btn" id="back-to-categories-btn" aria-label="Back to categories">← Back Login to continue using
